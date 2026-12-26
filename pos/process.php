@@ -38,7 +38,20 @@ if (!$data) {
 $items          = $data['items'] ?? [];
 $customer_name  = trim($data['customer_name'] ?? 'Umum');
 $paid_amount    = (float)($data['paid_amount'] ?? 0);
+
 $payment_method = trim($data['payment_method'] ?? 'tunai');
+
+// Metode pembayaran yang diperbolehkan
+$allowed_methods = ['tunai', 'transfer'];
+
+if (!in_array($payment_method, $allowed_methods, true)) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Metode pembayaran tidak valid. Gunakan Tunai atau Transfer.'
+    ]);
+    exit;
+}
+
 $notes          = trim($data['notes'] ?? '');
 
 if (empty($customer_name)) {
