@@ -7,6 +7,25 @@ require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../config/auth.php';
 check_role(['admin']);
 
+// Membuat kategori Umum jika belum tersedia
+$stmt_umum = $pdo->prepare(
+    "SELECT id FROM categories WHERE name = ? LIMIT 1"
+);
+$stmt_umum->execute(['Umum']);
+
+if (!$stmt_umum->fetch()) {
+    $stmt_insert = $pdo->prepare(
+        "INSERT INTO categories (name, description)
+         VALUES (?, ?)"
+    );
+
+    $stmt_insert->execute([
+        'Umum',
+        'Kategori umum untuk barang yang belum memiliki kategori khusus.'
+    ]);
+}
+
+
 // Handle Add/Edit/Delete before rendering HTML
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
