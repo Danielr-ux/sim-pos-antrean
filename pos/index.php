@@ -309,23 +309,92 @@ function formatRupiah(number) {
 }
 
 // Render Cart UI
+
+// Render Cart UI
 function renderCart() {
     const container = document.getElementById('cartItemsList');
-    const emptyMsg = document.getElementById('emptyCartMessage');
     const totalDisplay = document.getElementById('totalAmountDisplay');
     const btnProcess = document.getElementById('btnProcessTransaction');
 
     const itemKeys = Object.keys(cart);
 
+    // Jika keranjang kosong
     if (itemKeys.length === 0) {
-        container.innerHTML = '';
-        container.appendChild(emptyMsg);
-        emptyMsg.style.display = 'block';
+        container.innerHTML = `
+            <div class="text-center py-5 text-muted" id="emptyCartMessage">
+                <i class="bi bi-cart-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                <p class="small mb-0">
+                    Keranjang masih kosong.<br>
+                    Silakan pilih barang di katalog sebelah kiri.
+                </p>
+            </div>
+        `;
+
         totalDisplay.innerText = 'Rp 0';
         btnProcess.disabled = true;
         calculateChange();
         return;
     }
+
+    let html = '';
+    let grandTotal = 0;
+
+    itemKeys.forEach(id => {
+        const item = cart[id];
+        const subtotal = item.price * item.qty;
+        grandTotal += subtotal;
+
+        html += `
+            <div class="card p-2 mb-2 border-0 bg-light shadow-2xs">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <div class="text-truncate me-2">
+                        <strong class="text-dark small d-block text-truncate">
+                            ${item.name}
+                        </strong>
+                        <span class="text-muted" style="font-size: 0.72rem;">
+                            ${formatRupiah(item.price)} / ${item.unit}
+                        </span>
+                    </div>
+
+                    <button class="btn btn-sm btn-link text-danger p-0"
+                        onclick="removeFromCart(${item.id})"
+                        title="Hapus">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <div class="input-group input-group-sm" style="width: 110px;">
+                        <button class="btn btn-outline-secondary"
+                            type="button"
+                            onclick="changeQty(${item.id}, -1)">-</button>
+
+                        <input type="number"
+                            class="form-control text-center p-0 fw-bold"
+                            value="${item.qty}"
+                            min="1"
+                            ${item.unit !== 'jasa' ? `max="${item.stock}"` : ''}
+                            onchange="updateCartQty(${item.id}, this.value)">
+
+                        <button class="btn btn-outline-secondary"
+                            type="button"
+                            onclick="changeQty(${item.id}, 1)">+</button>
+                    </div>
+
+                    <span class="fw-bold text-primary small">
+                        ${formatRupiah(subtotal)}
+                    </span>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+    totalDisplay.innerText = formatRupiah(grandTotal);
+
+    calculateChange();
+}
+
 
     let html = '';
     let grandTotal = 0;
