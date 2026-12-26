@@ -151,10 +151,7 @@ $categories = $stmt_cat->fetchAll();
                             <input class="form-check-input" type="radio" name="payment_method" id="payTunai" value="tunai" checked>
                             <label class="form-check-label small" for="payTunai">Tunai</label>
                         </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="payment_method" id="payQRIS" value="qris">
-                            <label class="form-check-label small" for="payQRIS">QRIS</label>
-                        </div>
+                       
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" name="payment_method" id="payTransfer" value="transfer">
                             <label class="form-check-label small" for="payTransfer">Transfer</label>
