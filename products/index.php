@@ -48,7 +48,9 @@ if ($stock_status === 'habis') {
     $query .= " AND (p.stock > p.min_stock OR p.unit = 'jasa')";
 }
 
-$query .= " ORDER BY p.name ASC";
+
+$query .= " ORDER BY p.created_at DESC, p.id DESC";
+
 
 $stmt = $pdo->prepare($query);
 $stmt->execute($params);
