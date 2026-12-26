@@ -37,6 +37,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($name)) {
         $errors[] = 'Nama barang wajib diisi.';
     }
+    
+// Validasi kategori wajib dipilih
+if (empty($category_id)) {
+    $errors[] = 'Kategori barang wajib dipilih.';
+} else {
+    $stmt_category = $pdo->prepare(
+        "SELECT id FROM categories WHERE id = ? LIMIT 1"
+    );
+    $stmt_category->execute([$category_id]);
+
+    if (!$stmt_category->fetch()) {
+        $errors[] = 'Kategori yang dipilih tidak valid.';
+    }
+}
+
     if ($purchase_price < 0 || $selling_price < 0) {
         $errors[] = 'Harga beli dan harga jual tidak boleh bernilai negatif.';
     }
@@ -127,8 +142,11 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Kategori Barang</label>
-                            <select name="category_id" class="form-select">
+                            <label class="form-label small fw-semibold">
+    Kategori Barang <span class="text-danger">*</span>
+</label>
+
+<select name="category_id" class="form-select" required>
                                 <option value="">-- Pilih Kategori --</option>
                                 <?php foreach ($categories as $c): ?>
                                     <option value="<?= $c['id']; ?>" <?= (($_POST['category_id'] ?? '') == $c['id']) ? 'selected' : ''; ?>>
